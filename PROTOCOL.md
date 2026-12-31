@@ -36,9 +36,9 @@ All vendor reports on `03f0:07b4` are 64 bytes: byte 0 is the report ID (`0x77`)
 | `0x06` | Output / Input | Set mute (output) or mute state report (input) | `0x00` live, `0x01` muted |
 | `0x08` | Input | Unsolicited hardware gain report | `0x00`–`0x64` (`0`–`100`) |
 | `0x81` | Output → Input | Query device info | VID/PID and vendor string `"HP, Inc"` |
-| `0x85` | Output → Input | Query polar pattern | `0x00` cardioid, `0x01` omnidirectional, `0x02` stereo, `0x03` bidirectional |
+| `0x85` | Output → Input | Query polar pattern | `0x00` observed (cardioid); `0x01`–`0x03` per OpenHyperX (not tested on this mic) |
 | `0x86` | Output → Input | Query mute state | `0x00` live, `0x01` muted |
-| `0x87` | Output → Input | Query high-pass filter | `0x00` off, `0x01` on |
+| `0x87` | Output → Input | Query high-pass filter | `0x00` observed (off); `0x01` per OpenHyperX (not tested on this mic) |
 | `0x88` | Output → Input | Query hardware gain | `0x00`–`0x64` (`0`–`100`) |
 
 ### Mute behavior
@@ -84,7 +84,8 @@ QuadCast Control sets pickup gain through `kAudioHardwareServiceDeviceProperty_V
 ## Evidence
 
 - The mute input report matches the Linux driver `drivers/hid/hid-hyperx.c` ("HID: hyperx: add driver for the HyperX QuadCast 2 mute button").
-- The output commands and read-only queries were verified with `tools/probe.swift` on macOS 27.0.1.
+- The mute output command was verified with `tools/probe.swift` on macOS 27.0.1; the read-only queries (`0x81`, `0x85`–`0x88`) and CoreAudio gain mapping were verified on macOS 27.3.1.
+- The polar pattern (`0x85`) and high-pass filter (`0x87`) command IDs and enum mappings come from [OpenHyperX](https://github.com/chase-irql/OpenHyperX); only the default `0x00` replies were observed live on this unit.
 - A recording of 2 seconds through the mic measured a mean of `-45.5 dB` when live and `-91.0 dB` (digital silence) after `77 06 01`. After `77 06 00`, the level returned to `-44.4 dB`.
 
 ## Probe tool

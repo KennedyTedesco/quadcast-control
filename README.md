@@ -26,7 +26,7 @@
 
 QuadCast Control is built and tested for the **HyperX QuadCast 2** (USB ID `03f0:07b4`).
 
-The HyperX QuadCast S and HyperX QuadCast 2 S use different USB protocols and are not supported.
+The HyperX QuadCast S and HyperX QuadCast 2 S are not tested or supported.
 
 ## Build and install
 
