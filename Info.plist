@@ -6,6 +6,8 @@
 	<string>QuadCast Control</string>
 	<key>CFBundleExecutable</key>
 	<string>QuadCastControl</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.kennedy.QuadCastControl</string>
 	<key>CFBundleName</key>
@@ -13,12 +15,14 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Kennedy Tedesco. MIT License.</string>
 </dict>
 </plist>
