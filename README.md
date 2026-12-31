@@ -1,26 +1,88 @@
-# QuadCast Control
+<p align="center">
+  <img src="assets/app-icon.png" alt="QuadCast Control app icon" width="96">
+</p>
 
-QuadCast Control is a menu bar app for macOS that controls the hardware mute of a HyperX QuadCast 2.
+<h1 align="center">QuadCast Control</h1>
 
-![The mic drawing of the panel when live, muted, and not connected](screenshot.png)
+<p align="center">
+  A lightweight native macOS menu bar app for hardware mute and pickup gain on the HyperX QuadCast 2 — no Windows or HyperX NGENUITY required.
+</p>
 
-- It mutes the mic when the app starts and each time the mic connects.
-- It starts at login.
-- Click the menu bar icon to open a panel with a drawing of the mic. Click the mic to mute it or to go live.
-- A global shortcut toggles the mute from any app. The default is F9. To change it, click the **Shortcut** field in the panel and press the new keys.
-- The menu bar icon is red while the mic is live.
-- The icon and the panel follow the real state of the mic, also when you tap the top of the mic.
+![QuadCast Control in Dark Mode showing Live and Muted states](assets/hero.png)
 
-On a Mac keyboard, press `fn` + F9 unless the F keys are set as standard function keys.
+## Features
 
-The mute is the mic's own hardware mute, so the mic LED also changes. [PROTOCOL.md](PROTOCOL.md) documents the USB commands.
+- **Hardware mute over USB HID.** Click the mic in the panel or press your shortcut to toggle the mic's own hardware mute. The red LED on the mic updates immediately, and tapping the top of the mic keeps the panel and menu bar icon in sync.
+- **Hardware pickup gain.** Drag the **Pickup Gain** slider (or nudge it with the arrow keys) to control the mic's hardware gain from `-9.4 dB` to `+19.1 dB`, with live percentage and decibel readouts. Turning the physical knob on the QuadCast 2 or adjusting the input level in macOS Sound Settings updates the slider in real time.
+- **Muted by default.** The app mutes the mic when it starts and every time the mic connects, so you never join a call with an unexpectedly live mic.
+- **Global keyboard shortcut.** Toggle mute from any app. The default shortcut is `F9`. Click the **Shortcut** field in the panel to record a different key combination. On a Mac keyboard, press `fn` + `F9` unless you use the F keys as standard function keys.
+- **Menu bar status icon.** The menu bar icon turns red when the mic is live and returns to standard monochrome when the mic is muted or disconnected.
+- **Native macOS design.** Built with SwiftUI using Liquid Glass on macOS 26 and later, with a translucent material fallback on macOS 14 and 15. Supports Dark Mode, Light Mode, keyboard navigation, and VoiceOver.
+- **Open at login.** On first launch from `/Applications`, the app registers itself to start at login. You can change this anytime with **Open at login** in the panel, or click **Approve in Login Items…** if macOS asks for approval.
+
+![QuadCast Control in Light Mode and Not connected state](assets/light-and-states.png)
+
+## Supported hardware
+
+QuadCast Control is built and tested for the **HyperX QuadCast 2** (USB ID `03f0:07b4`).
+
+The HyperX QuadCast S and HyperX QuadCast 2 S use different USB protocols and are not supported.
 
 ## Build and install
 
-You need Xcode 26 or later and macOS 14 or later.
+### Requirements
+
+- macOS 14 (Sonoma) or later (macOS 26 or later for Liquid Glass)
+- Xcode 26 or later (Swift 6.2+ toolchain)
+- A HyperX QuadCast 2 microphone
+
+### Install to `/Applications`
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/KennedyTedesco/quadcast-control.git
+cd quadcast-control
+```
+
+2. Build, install, and open the app:
 
 ```bash
 ./build.sh install
 ```
 
-The script builds `build/QuadCast Control.app`, copies it to `/Applications`, and starts it. At the first start, the app adds itself as a login item. You can change this in the panel with **Open at login**.
+`./build.sh install` compiles the release binary with Swift Package Manager, assembles `build/QuadCast Control.app` with its app icon and dependency resources, applies a local ad-hoc signature, stops any running copy, copies the app to `/Applications`, and opens it.
+
+### Other commands
+
+Build `build/QuadCast Control.app` without installing it:
+
+```bash
+./build.sh
+```
+
+Run the unit tests:
+
+```bash
+swift test
+```
+
+Update an existing installation after pulling new changes:
+
+```bash
+git pull
+./build.sh install
+```
+
+To uninstall, turn off **Open at login** in the panel, click **Quit**, and delete `/Applications/QuadCast Control.app`.
+
+## Tips and troubleshooting
+
+- **`F9` does not toggle mute on a Mac keyboard.** By default, macOS uses `F9` for media playback. Press `fn` + `F9`, enable **Use F1, F2, etc. keys as standard function keys** in **System Settings > Keyboard > Keyboard Shortcuts > Function Keys**, or record a different shortcut in the panel.
+- **macOS asks to approve the login item.** When macOS holds a login item for approval, **Approve in Login Items…** appears in the panel. Click it to open **System Settings > General > Login Items & Extensions** and enable QuadCast Control.
+- **Local ad-hoc signature.** `./build.sh` signs the app locally with `codesign --force --sign -`, so you can build and run it on your Mac without an Apple Developer account.
+
+## Protocol and license
+
+- [PROTOCOL.md](PROTOCOL.md) documents the QuadCast 2 USB HID commands and CoreAudio pickup gain mapping.
+- Released under the [MIT License](LICENSE).
