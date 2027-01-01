@@ -28,7 +28,34 @@ QuadCast Control is built and tested for the **HyperX QuadCast 2** (USB ID `03f0
 
 The HyperX QuadCast S and HyperX QuadCast 2 S are not tested or supported.
 
-## Build and install
+## Download
+
+Download the latest prebuilt release from [GitHub Releases](https://github.com/KennedyTedesco/quadcast-control/releases/latest).
+
+Each release provides a Universal macOS disk image (`QuadCast-Control-<version>.dmg`) that runs natively on Apple Silicon and Intel Macs. It requires macOS 14 (Sonoma) or later, with Liquid Glass on macOS 26 or later. Each release also includes a `.sha256` checksum file and a GitHub SLSA build provenance attestation.
+
+1. Download the latest `QuadCast-Control-*.dmg` from Releases.
+2. Open the `.dmg` and drag **QuadCast Control** into **Applications**.
+3. Launch **QuadCast Control** from **Applications**.
+
+### First launch
+
+Prebuilt releases are ad-hoc signed and not notarized with an Apple Developer ID. If macOS says the app cannot be verified, open **System Settings > Privacy & Security** and click **Open Anyway**, or run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/QuadCast Control.app"
+```
+
+### Verify the download (optional)
+
+Verify the `.sha256` checksum or the GitHub build provenance attestation:
+
+```bash
+shasum -a 256 -c QuadCast-Control-<version>.dmg.sha256
+gh attestation verify QuadCast-Control-<version>.dmg --repo KennedyTedesco/quadcast-control
+```
+
+## Build from source
 
 ### Requirements
 
@@ -59,6 +86,12 @@ Build `build/QuadCast Control.app` without installing it:
 
 ```bash
 ./build.sh
+```
+
+Build a universal `.app`, `.dmg`, and `.sha256` inside `build/`:
+
+```bash
+./build.sh dmg
 ```
 
 Run the unit tests:
