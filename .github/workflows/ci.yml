@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A .build folder from another compiler version breaks the build, so the cache key holds the version.
+      - name: Read Swift toolchain version
+        id: swift
+        run: echo "hash=$(swift --version | head -n1 | shasum -a 256 | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the SwiftPM build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: ${{ runner.os }}-swiftpm-${{ steps.swift.outputs.hash }}-${{ hashFiles('Package.resolved') }}
+          restore-keys: ${{ runner.os }}-swiftpm-${{ steps.swift.outputs.hash }}-
+
+      - name: Validate Info.plist and the probe tool
+        run: |
+          plutil -lint Info.plist
+          swiftc -typecheck tools/probe.swift
+
+      - name: Test
+        run: swift test
+
+      - name: Build the app
+        run: |
+          UNIVERSAL=1 ./build.sh
+          app="build/QuadCast Control.app"
+          archs="$(lipo -archs "$app/Contents/MacOS/QuadCastControl")"
+          echo "Architectures: $archs"
+          grep -qw arm64 <<< "$archs"
+          grep -qw x86_64 <<< "$archs"
+          codesign --verify --deep --strict "$app"
