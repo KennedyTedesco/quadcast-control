@@ -40,7 +40,8 @@ struct GainSlider: View {
         .onKeyPress(.leftArrow) { nudge(by: -Self.step) }
         .onKeyPress(.rightArrow) { nudge(by: Self.step) }
         .accessibilityRepresentation {
-            Slider(value: Binding(get: { value }, set: onChange), in: 0...1, step: Self.step) {
+            // Wrap `onChange` in a closure to avoid a Swift 6.3.3 (Xcode 26.6) IRGen crash on `@MainActor` reabstraction thunks.
+            Slider(value: Binding(get: { value }, set: { onChange($0) }), in: 0...1, step: Self.step) {
                 Text("Pickup gain")
             }
             .accessibilityValue(isEnabled ? Text(value, format: .percent.precision(.fractionLength(0))) : Text("Unavailable"))
